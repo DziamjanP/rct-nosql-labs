@@ -1,0 +1,3 @@
+[submodule "lab1/mongo-vs-postgres"]
+	path = lab1/mongo-vs-postgres
+	url = https://github.com/hassancs91/mongo-vs-postgres

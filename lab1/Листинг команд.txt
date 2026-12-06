@@ -1,0 +1,61 @@
+# Обновление системы
+sudo apt update
+sudo apt install -y ca-certificates curl gnupg
+
+# Добавление GPG-ключа
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/debian/gpg | \
+  sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+sudo chmod a+r /etc/apt/keyrings/docker.gpg
+
+# Добавление репозитория
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
+  https://download.docker.com/linux/debian $(lsb_release -cs) stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt update
+
+# Установка Docker
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+
+# Запуск Docker
+sudo systemctl enable docker
+sudo usermod -aG docker $USER
+
+#Склонировать репозиторий
+git clone https://github.com/hassancs91/mongo-vs-postgres.git
+
+#Проверить версию питона
+python3 --version
+
+#Установить виртуальное окружение
+apt install -y python3.11-venv
+python3 -m venv venv
+source venv/bin/activate
+
+#Установить необходимые пакеты 
+pip install -r requirements.txt
+
+#Запустить СУБД в докере
+docker run -d --name mongo -p 27017:27017 mongo
+docker run -d --name postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres
+docker ps
+
+#Сгенерировать данные на 100000
+python data_generator.py --customers 5000 --products 5000 --orders 90000
+
+#Создать БД в postgresql
+docker exec -it postgres psql -U postgres
+
+CREATE DATABASE performance_test;
+
+\q
+
+#Использовать исправленный benchmark 
+nano benchmark_new.py
+
+#Запустить скрипт  
+python benchmark_new.py --data-dir data --output-dir results   --postgres-host localhost --postgres-port 5432   --postgres-user postgres --postgres-password postgres --postgres-db performance_test
+
+#Сгенерировать отчет
+python report_generator.py --results-dir results --output-file results/case_study_report.md --charts-dir results
+
