@@ -15,7 +15,7 @@ counts = {}
 for name, host in NODES:
     try:
         client = MongoClient(
-            f"mongodb://{host}/?replicaSet=rs0",
+            f"mongodb://{host}/?directConnection=true",
             serverSelectionTimeoutMS=5000,
             readPreference="secondaryPreferred"
         )
